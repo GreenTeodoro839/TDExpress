@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 桌面界面。原生 WPF，不需要浏览器，也不需要后台服务 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>TDExpress</AssemblyName>
+    <RootNamespace>TDExpress</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <AssemblyTitle>TD 直通车</AssemblyTitle>
+    <Product>TD 直通车</Product>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TDExpress.Core\TDExpress.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 同一个图标既当 exe 图标，也当窗口左上角的标志 -->
+    <Resource Include="app.ico" />
+  </ItemGroup>
+</Project>

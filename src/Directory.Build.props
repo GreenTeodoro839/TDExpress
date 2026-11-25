@@ -1,0 +1,20 @@
+<Project>
+  <!-- 三个工程共用的编译选项 -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0</Version>
+    <Product>TD 直通车</Product>
+    <Company>数电实验</Company>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <!-- 设了 TDX_OBJ_ROOT 就把 obj 放到别处（开发时不想在资料库里堆中间文件） -->
+  <PropertyGroup Condition="'$(TDX_OBJ_ROOT)' != ''">
+    <BaseIntermediateOutputPath>$(TDX_OBJ_ROOT)/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(TDX_OBJ_ROOT)/$(MSBuildProjectName)/bin/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

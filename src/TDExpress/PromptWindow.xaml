@@ -1,0 +1,24 @@
+<Window x:Class="TDExpress.PromptWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TD 直通车" SizeToContent="Height" Width="490" MinWidth="400" MaxWidth="580"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+            CornerRadius="8" Padding="24,22" Margin="16,16,16,16">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" FontSize="24" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TitleText" FontSize="17" FontWeight="SemiBold" Margin="14,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="370"/>
+            </StackPanel>
+            <TextBlock x:Name="BodyText" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" Margin="38,14,0,0"
+                       TextWrapping="Wrap" LineHeight="21"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="38,26,0,0">
+                <Button x:Name="CancelButton" Style="{StaticResource ButtonSecondary}" Content="取消" Margin="0,0,8,0" Click="Cancel_Click"/>
+                <Button x:Name="OkButton" Style="{StaticResource ButtonAccent}" Click="Ok_Click"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

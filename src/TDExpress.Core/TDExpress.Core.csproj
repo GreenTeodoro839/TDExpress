@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 与界面无关的核心：解析 HDL、生成约束、准备临时目录、驱动 TD、解析日志 -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <RootNamespace>TDExpress.Core</RootNamespace>
+    <AssemblyName>TDExpress.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\EG4S20BG256.adc" />
+  </ItemGroup>
+</Project>

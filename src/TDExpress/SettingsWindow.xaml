@@ -1,0 +1,37 @@
+<Window x:Class="TDExpress.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置 · TD 直通车" Width="640" MinWidth="520" SizeToContent="Height" MaxHeight="760"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <StackPanel Margin="26,16,26,22">
+
+        <TextBlock Text="设置" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+        <!-- 唯一需要设置的：TD 在哪 -->
+        <TextBlock Text="TD 的安装位置" FontWeight="SemiBold"/>
+        <TextBlock Style="{StaticResource Caption}" Text="需要安路 TD 里的 td_commands_prompt.exe。课程机器上一般在 C:\Anlogic\TD5.6.2\bin，留空就自动查找。" Margin="0,3,0,8"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Style="{StaticResource TextBoxModern}" Text="{Binding TdExePath, UpdateSourceTrigger=PropertyChanged}" TextChanged="Field_Changed"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                <Button Style="{StaticResource ButtonSecondary}" Content="浏览…" Margin="0,0,8,0" Click="BrowseTd_Click"/>
+                <Button Style="{StaticResource ButtonSecondary}" Content="自动查找" Click="AutoFind_Click"/>
+            </StackPanel>
+        </Grid>
+        <TextBlock x:Name="TdStatus" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+        <!-- 其余都是固定的，只做说明 -->
+        <TextBlock Text="其它" FontWeight="SemiBold" Margin="0,22,0,0"/>
+        <TextBlock x:Name="InfoText" Style="{StaticResource Caption}" Margin="0,6,0,0" TextWrapping="Wrap" LineHeight="20"/>
+
+        <Grid Margin="0,26,0,0">
+            <Button Style="{StaticResource ButtonAccent}" Content="完成" HorizontalAlignment="Right" MinWidth="100" Click="Done_Click"/>
+        </Grid>
+    </StackPanel>
+</Window>

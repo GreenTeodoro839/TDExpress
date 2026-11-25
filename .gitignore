@@ -1,0 +1,10 @@
+# 本机配置、发布产物与历史备份
+/*.exe
+/*.zip
+/settings.json
+/备份/
+
+# .NET 和 Visual Studio 构建文件
+.vs/
+bin/
+obj/

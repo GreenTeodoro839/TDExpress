@@ -1,0 +1,41 @@
+<Window x:Class="TDExpress.SourceViewerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="源码" Width="960" Height="660" MinWidth="560" MinHeight="320"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}"
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid Margin="16,10,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,8">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="30" Height="30" CornerRadius="7" Background="{DynamicResource AccentSoftBrush}">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8A5;" Foreground="{DynamicResource AccentBrush}"/>
+                </Border>
+                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="Heading" FontSize="14.5" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="PathText" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" MaxWidth="640" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Style="{StaticResource ButtonSecondary}" Content="用记事本打开" Margin="0,0,8,0" Click="Notepad_Click"
+                        ToolTip="故意用记事本而不是默认程序：不少机器把 .vhd 关联成了「光盘映像」，双击会报错。"/>
+                <Button Style="{StaticResource ButtonSecondary}" Content="复制位置" Click="Copy_Click" ToolTip="复制 文件路径(行号)，方便贴到报告或问别人。"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{DynamicResource ControlBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <TextBox x:Name="Code" Style="{StaticResource TextBoxModern}" Height="Auto" BorderThickness="0"
+                     Padding="10,8" FontFamily="{StaticResource MonoFont}" FontSize="12.5"
+                     IsReadOnly="True" AcceptsTab="True" TextWrapping="NoWrap"
+                     VerticalContentAlignment="Top"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+        </Border>
+    </Grid>
+</Window>
