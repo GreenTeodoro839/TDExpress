@@ -159,14 +159,23 @@ public sealed class MainViewModel : ObservableObject
     // ═══════════════ 输入 ═══════════════
 
     private SourceInput? _input;
-    public SourceInput? Input { get => _input; private set => Set(ref _input, value); }
+    public SourceInput? Input
+    {
+        get => _input;
+        private set { if (Set(ref _input, value)) Raise(nameof(InputTitle)); }
+    }
     public bool HasInput => Input is not null;
     public bool IsSynthesis => Input?.Kind == InputKind.Synthesis;
     public string PrimaryButtonText => IsBitstream ? "下载到板子" : "综合并下载";
     public bool IsBitstream => Input?.Kind == InputKind.Bitstream;
 
-    private string _inputTitle = "还没有选设计";
-    public string InputTitle { get => _inputTitle; private set => Set(ref _inputTitle, value); }
+    public string InputTitle => Input switch
+    {
+        null => "还没有选设计",
+        { Kind: InputKind.Bitstream } input => Path.GetFileName(input.Files[0]),
+        { } input when SelectedTop is { } top => $"顶层 {top.Name} · {input.Files.Count} 个文件",
+        { } input => $"{input.Files.Count} 个源文件（没找到顶层）",
+    };
 
     private string _inputSubtitle = "把 .vhd 文件、文件夹或 .bit 码流拖到这里";
     public string InputSubtitle { get => _inputSubtitle; private set => Set(ref _inputSubtitle, value); }
@@ -186,6 +195,7 @@ public sealed class MainViewModel : ObservableObject
         set
         {
             if (!Set(ref _selectedTop, value)) return;
+            Raise(nameof(InputTitle));
             if (value is not null && IsSynthesis)
             {
                 Settings.TopChoice[Input!.Folder] = value.Name;
@@ -238,7 +248,6 @@ public sealed class MainViewModel : ObservableObject
 
         if (input.Kind == InputKind.Bitstream)
         {
-            InputTitle = Path.GetFileName(input.Files[0]);
             InputSubtitle = Path.GetDirectoryName(input.Files[0]) ?? "";
             var header = BitHeader.Read(input.Files[0]);
             BitText = header is null
@@ -254,7 +263,6 @@ public sealed class MainViewModel : ObservableObject
         else
         {
             RefreshDesign();
-            InputTitle = SelectedTop is null ? $"{Files.Count} 个源文件（没找到顶层）" : $"顶层 {SelectedTop.Name} · {Files.Count} 个文件";
             InputSubtitle = Input.Folder;
         }
         RaiseAll(nameof(HasInput), nameof(IsSynthesis), nameof(IsBitstream), nameof(PrimaryButtonText), nameof(ShowSynthButton));
@@ -268,7 +276,6 @@ public sealed class MainViewModel : ObservableObject
         Settings.LastInputPaths.Clear();
         SaveSettings();
         Input = null;
-        InputTitle = "还没有选设计";
         InputSubtitle = "把 .vhd 文件、文件夹或 .bit 码流拖到这里";
         InputNote = "";
         Files.Clear();
@@ -309,7 +316,7 @@ public sealed class MainViewModel : ObservableObject
         var top = design.Find(chosen) is { HasBody: true } picked && units.Contains(picked) ? picked : candidates.FirstOrDefault();
 
         _selectedTop = top;
-        Raise(nameof(SelectedTop));
+        RaiseAll(nameof(SelectedTop), nameof(InputTitle));
 
         if (top is null)
         {
