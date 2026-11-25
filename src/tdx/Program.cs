@@ -181,7 +181,7 @@ internal static class Program
             if (req.Download) Console.WriteLine("  已下载到板子。");
         }
         if (quietLog is not null)
-            foreach (var l in quietLog.Where(l => l.Contains("ERROR", StringComparison.Ordinal) || l.Contains("WARNING", StringComparison.Ordinal) || l.StartsWith("==")))
+            foreach (var l in quietLog.Where(l => l.Contains("ERROR") || l.Contains("WARNING") || l.StartsWith("==")))
                 Console.WriteLine("  " + l);
         if (r.UnmappedPorts.Count > 0)
             Console.WriteLine($"  注意：{r.UnmappedPorts.Count} 个端口没有分配引脚，TD 已随机分配：{string.Join("、", r.UnmappedPorts)}");

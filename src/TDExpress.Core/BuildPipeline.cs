@@ -178,16 +178,16 @@ public static class BuildPipeline
                     {
                         int sp = line.IndexOf(' ');
                         if (sp < 0) break;
-                        var kind = line[TdScripts.Sentinel.Length..sp];
+                        var kind = line.Substring(TdScripts.Sentinel.Length, sp - TdScripts.Sentinel.Length);
                         lock (gate)
                         {
                             if (kind == "begin")
                             {
-                                tdStep = line[(sp + 1)..];
+                                tdStep = line.Substring(sp + 1);
                                 StartStage(TdScripts.StageOf(tdStep, req.Input.Kind));
                             }
                             else if (kind == "fail")
-                                failedTdStep = line[(sp + 1)..];
+                                failedTdStep = line.Substring(sp + 1);
                         }
                         break;
                     }
@@ -327,6 +327,7 @@ public static class BuildPipeline
         finally
         {
             // ── ③ 无论成败都清理 ──
+            ws?.Dispose();
             var cleanupStart = Now();
             Emit(new PipelineEvent.StepStarted(PipelineStep.Cleanup));
             if (ws is not null)

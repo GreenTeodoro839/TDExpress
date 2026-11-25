@@ -2,8 +2,8 @@
   <!-- 桌面界面。原生 WPF，不需要浏览器，也不需要后台服务 -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <AppConfig>..\App.config</AppConfig>
     <AssemblyName>TDExpress</AssemblyName>
     <RootNamespace>TDExpress</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\TDExpress.Core\TDExpress.Core.csproj" />
+    <PackageReference Include="Ookii.Dialogs.Wpf" Version="5.0.1" />
   </ItemGroup>
   <ItemGroup>
     <!-- 同一个图标既当 exe 图标，也当窗口左上角的标志 -->

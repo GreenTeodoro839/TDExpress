@@ -75,9 +75,10 @@ public sealed class AreaReport
                     if (m.Success) report.Io.Add((m.Groups["name"].Value, m.Groups["dir"].Value.ToLowerInvariant(), m.Groups["loc"].Value));
                     break;
                 }
-                case "hier" when line.StartsWith('|'):
+                case "hier" when line.StartsWith("|", StringComparison.Ordinal):
                 {
-                    var cells = line.Split('|', StringSplitOptions.TrimEntries);                    if (cells.Length < 4) break;
+                    var cells = line.Split('|').Select(cell => cell.Trim()).ToArray();
+                    if (cells.Length < 4) break;
                     if (hierarchyHeader is null)
                     {
                         if (cells[0].Equals("Instance", StringComparison.OrdinalIgnoreCase)) hierarchyHeader = cells;

@@ -16,7 +16,8 @@ public sealed class BoardPinTable
     {
         Pins = pins.ToList();
         SourceName = sourceName;
-        foreach (var p in Pins) _byName.TryAdd(p.Name, p);
+        foreach (var p in Pins)
+            if (!_byName.ContainsKey(p.Name)) _byName.Add(p.Name, p);
     }
 
     public static BoardPinTable Default => _default.Value;
@@ -27,7 +28,7 @@ public sealed class BoardPinTable
     public string SourceName { get; }
 
     public BoardPin? Find(string? name) =>
-        string.IsNullOrWhiteSpace(name) ? null : _byName.GetValueOrDefault(name);
+        name is not null && _byName.TryGetValue(name, out var pin) ? pin : null;
 
     public static BoardPinTable LoadDefault()
     {
@@ -70,18 +71,18 @@ public sealed class BoardPinTable
         if (n.Equals("CLK3", StringComparison.OrdinalIgnoreCase)) return ("时钟与复位", "时钟输入，由拨码 SW7 选择");
         if (n.Equals("RSTN", StringComparison.OrdinalIgnoreCase)) return ("时钟与复位", "复位按键，低有效");
         if (n.Equals("P2_07_CLK", StringComparison.OrdinalIgnoreCase)) return ("P2 排针", "P2 排针 07，也可作时钟输入（SW7 选择）");
-        if (n.StartsWith("KEYC", StringComparison.OrdinalIgnoreCase)) return ("按键", $"按键列 {n[4..]}：配 KEYR3 读键，KEYC0~3 对应 KEY12~15");
-        if (n.StartsWith("KEYR", StringComparison.OrdinalIgnoreCase)) return ("按键", $"按键行 {n[4..]}：输出 0 选通该行");
-        if (Regex.IsMatch(n, @"^SW[0-9]$")) return ("拨码开关", $"拨码开关 {n[2..]}");
-        if (Regex.IsMatch(n, @"^CS[0-9]$")) return ("数码管", $"数码管位选 {n[2..]}，低有效");
-        if (Regex.IsMatch(n, @"^[S][A-G]$")) return ("数码管", $"数码管段 {n[1..]}，共阳低亮");
+        if (n.StartsWith("KEYC", StringComparison.OrdinalIgnoreCase)) return ("按键", $"按键列 {n.Substring(4)}：配 KEYR3 读键，KEYC0~3 对应 KEY12~15");
+        if (n.StartsWith("KEYR", StringComparison.OrdinalIgnoreCase)) return ("按键", $"按键行 {n.Substring(4)}：输出 0 选通该行");
+        if (Regex.IsMatch(n, @"^SW[0-9]$")) return ("拨码开关", $"拨码开关 {n.Substring(2)}");
+        if (Regex.IsMatch(n, @"^CS[0-9]$")) return ("数码管", $"数码管位选 {n.Substring(2)}，低有效");
+        if (Regex.IsMatch(n, @"^[S][A-G]$")) return ("数码管", $"数码管段 {n.Substring(1)}，共阳低亮");
         if (n.Equals("DP", StringComparison.OrdinalIgnoreCase)) return ("数码管", "数码管小数点，共阳低亮");
-        if (Regex.IsMatch(n, @"^LED\d\d$")) return ("LED", $"LED {n[3..]}");
+        if (Regex.IsMatch(n, @"^LED\d\d$")) return ("LED", $"LED {n.Substring(3)}");
         if (n.Equals("BUZZER", StringComparison.OrdinalIgnoreCase)) return ("蜂鸣器与串口", "蜂鸣器");
         if (n.Equals("RXD", StringComparison.OrdinalIgnoreCase)) return ("蜂鸣器与串口", "串口接收");
         if (n.Equals("TXD", StringComparison.OrdinalIgnoreCase)) return ("蜂鸣器与串口", "串口发送");
-        if (Regex.IsMatch(n, @"^P5_\d\d")) return ("P5 排针", $"P5 排针 {n[3..]}");
-        if (Regex.IsMatch(n, @"^P2_\d\d")) return ("P2 排针", $"P2 排针 {n[3..]}");
+        if (Regex.IsMatch(n, @"^P5_\d\d")) return ("P5 排针", $"P5 排针 {n.Substring(3)}");
+        if (Regex.IsMatch(n, @"^P2_\d\d")) return ("P2 排针", $"P2 排针 {n.Substring(3)}");
         return ("其他", "");
     }
 

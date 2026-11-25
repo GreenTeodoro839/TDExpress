@@ -68,7 +68,7 @@ public partial class MainWindow : Window, IDialogs
         if (_vm.ShowDownloadProgress)
         {
             TaskbarItemInfo.ProgressState = System.Windows.Shell.TaskbarItemProgressState.Normal;
-            TaskbarItemInfo.ProgressValue = Math.Clamp(_vm.DownloadProgress, 0, 100) / 100.0;
+            TaskbarItemInfo.ProgressValue = Math.Min(100, Math.Max(0, _vm.DownloadProgress)) / 100.0;
         }
         else
         {
@@ -198,9 +198,14 @@ public partial class MainWindow : Window, IDialogs
 
     public string? PickFolder(string? initialDir)
     {
-        var dialog = new OpenFolderDialog { Title = "选择放着源文件的文件夹" };
-        if (Directory.Exists(initialDir)) dialog.InitialDirectory = initialDir;
-        return dialog.ShowDialog(this) == true ? dialog.FolderName : null;
+        var dialog = new Ookii.Dialogs.Wpf.VistaFolderBrowserDialog
+        {
+            Description = "选择放着源文件的文件夹",
+            UseDescriptionForTitle = true,
+        };
+        if (initialDir is not null && Directory.Exists(initialDir))
+            dialog.SelectedPath = initialDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        return dialog.ShowDialog(this) == true ? dialog.SelectedPath : null;
     }
 
     public bool Confirm(string title, string message, string okText) =>

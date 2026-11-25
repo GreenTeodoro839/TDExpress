@@ -130,10 +130,6 @@ public static class Theme
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
-    /// <summary>Win11 起才能给标题栏单独指定颜色。</summary>
-    private static bool SupportsCaptionColor =>
-        OperatingSystem.IsWindows() && Environment.OSVersion.Version.Build >= 22000;
-
     public static bool IsSystemDark()
     {
         try
@@ -183,7 +179,8 @@ public static class Theme
         int immersive = dark ? 1 : 0;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref immersive, sizeof(int));
 
-        if (SupportsCaptionColor && background is SolidColorBrush solid)
+        // 旧版 Windows 会忽略不支持的标题栏颜色属性。
+        if (background is SolidColorBrush solid)
         {
             int caption = solid.Color.R | solid.Color.G << 8 | solid.Color.B << 16;   // COLORREF = 0x00BBGGRR
             DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, ref caption, sizeof(int));

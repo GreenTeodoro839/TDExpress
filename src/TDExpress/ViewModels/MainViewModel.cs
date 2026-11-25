@@ -44,7 +44,7 @@ public sealed class MainViewModel : ObservableObject
 
         LogLines = [];
         LogView = CollectionViewSource.GetDefaultView(LogLines);
-        LogView.Filter = o => o is LogItemVm item && (SearchText.Length == 0 || item.Text.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+        LogView.Filter = o => o is LogItemVm item && (SearchText.Length == 0 || item.Text.IndexOf(SearchText, StringComparison.OrdinalIgnoreCase) >= 0);
 
         PickFilesCommand = new RelayCommand(() => { var f = _dialogs.PickFiles(Input?.Folder); if (f is { Count: > 0 }) LoadPaths(f); });
         PickFolderCommand = new RelayCommand(() => { var d = _dialogs.PickFolder(Input?.Folder); if (d is not null) LoadPaths([d]); });
@@ -230,7 +230,7 @@ public sealed class MainViewModel : ObservableObject
             foreach (var other in input.Files)
             {
                 var otherStem = Path.GetFileNameWithoutExtension(other);
-                if (otherStem.EndsWith("_pkg", StringComparison.OrdinalIgnoreCase) && otherStem[..^4].Equals(stem, StringComparison.OrdinalIgnoreCase))
+                if (otherStem.EndsWith("_pkg", StringComparison.OrdinalIgnoreCase) && otherStem.Substring(0, otherStem.Length - 4).Equals(stem, StringComparison.OrdinalIgnoreCase))
                     companions.Add(other);
             }
         }
@@ -305,7 +305,7 @@ public sealed class MainViewModel : ObservableObject
         Units = units;
 
         string? chosen = keepTop ? SelectedTop?.Name : null;
-        chosen ??= Settings.TopChoice.GetValueOrDefault(Input.Folder);
+        if (chosen is null) Settings.TopChoice.TryGetValue(Input.Folder, out chosen);
         var top = design.Find(chosen) is { HasBody: true } picked && units.Contains(picked) ? picked : candidates.FirstOrDefault();
 
         _selectedTop = top;
@@ -674,11 +674,9 @@ public sealed class MainViewModel : ObservableObject
     public async Task StopAsync()
     {
         Cancel();
-        if (_runTask is not null)
-        {
-            try { await _runTask.WaitAsync(TimeSpan.FromSeconds(8)); }
-            catch (TimeoutException) { }
-        }
+        var run = _runTask;
+        if (run is not null && await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(8))) == run)
+            await run;
     }
 
     // ═══════════════ 结果 ═══════════════
@@ -830,7 +828,8 @@ public sealed class MainViewModel : ObservableObject
                     int a = i, b = j;
                     while (i < x.Length && char.IsDigit(x[i])) i++;
                     while (j < y.Length && char.IsDigit(y[j])) j++;
-                    int c = long.Parse(x[a..i], CultureInfo.InvariantCulture).CompareTo(long.Parse(y[b..j], CultureInfo.InvariantCulture));
+                    int c = long.Parse(x.Substring(a, i - a), CultureInfo.InvariantCulture)
+                        .CompareTo(long.Parse(y.Substring(b, j - b), CultureInfo.InvariantCulture));
                     if (c != 0) return c;
                 }
                 else

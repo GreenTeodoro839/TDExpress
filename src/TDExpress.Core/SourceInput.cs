@@ -67,7 +67,7 @@ public sealed class SourceInput
         {
             var dir = Path.GetDirectoryName(f)!;
             var stem = Path.GetFileNameWithoutExtension(f);
-            var companion = stem.EndsWith("_pkg", StringComparison.OrdinalIgnoreCase) ? stem[..^4] : stem + "_pkg";
+            var companion = stem.EndsWith("_pkg", StringComparison.OrdinalIgnoreCase) ? stem.Substring(0, stem.Length - 4) : stem + "_pkg";
             foreach (var ext in HdlExtensions)
             {
                 var candidate = Path.Combine(dir, companion + ext);

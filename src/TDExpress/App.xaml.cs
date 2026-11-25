@@ -38,7 +38,7 @@ public partial class App : Application
         if (e.Category is not (UserPreferenceCategory.General or UserPreferenceCategory.Color)) return;
         var app = Current;
         if (app is null) return;
-        app.Dispatcher.BeginInvoke(() => Theme.Apply(Theme.IsSystemDark()));
+        app.Dispatcher.BeginInvoke(new Action(() => Theme.Apply(Theme.IsSystemDark())));
     }
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)

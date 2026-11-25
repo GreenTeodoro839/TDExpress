@@ -72,7 +72,7 @@ public static class TdLog
             var inParens = ParenIdRe.Match(text);
             if (inParens.Success) id = inParens.Groups["id"].Value;
         }
-        else if (text.Contains("Oops!") || text.Contains("Segmentation Violation", StringComparison.OrdinalIgnoreCase))
+        else if (text.Contains("Oops!") || text.IndexOf("Segmentation Violation", StringComparison.OrdinalIgnoreCase) >= 0)
         {
             severity = TdSeverity.Error;
         }
@@ -108,7 +108,7 @@ public static class IssueHints
     public static IssueHint? Lookup(TdMessage m)
     {
         var t = m.Text;
-        bool Has(string s) => t.Contains(s, StringComparison.OrdinalIgnoreCase);
+        bool Has(string s) => t.IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0;
         switch (m.Id)
         {
             case "HDL-5007" when Has("latch inferred"):

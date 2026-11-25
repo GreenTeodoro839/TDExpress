@@ -1,6 +1,7 @@
 <Project>
   <!-- 三个工程共用的编译选项 -->
   <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -9,9 +10,12 @@
     <Company>数电实验</Company>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CA1416</NoWarn>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)CompilerCompatibility.cs" Link="CompilerCompatibility.cs" />
+  </ItemGroup>
   <!-- 设了 TDX_OBJ_ROOT 就把 obj 放到别处（开发时不想在资料库里堆中间文件） -->
   <PropertyGroup Condition="'$(TDX_OBJ_ROOT)' != ''">
     <BaseIntermediateOutputPath>$(TDX_OBJ_ROOT)/$(MSBuildProjectName)/</BaseIntermediateOutputPath>

@@ -61,7 +61,7 @@ public static class TextFiles
     private static string Decode(byte[] bytes)
     {
         try { return new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes); }
-        catch (EncoderFallbackException) { return Encoding.Latin1.GetString(bytes); }
+        catch (DecoderFallbackException) { return Encoding.GetEncoding(28591).GetString(bytes); }
     }
 
     /// <summary>没有 BOM 的 UTF-16：一半的位置是 0x00，另一半基本不是。</summary>

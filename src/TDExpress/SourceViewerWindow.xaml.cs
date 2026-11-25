@@ -51,7 +51,7 @@ public partial class SourceViewerWindow : Window
     /// <summary>跳到某一行并高亮。</summary>
     public void JumpTo(int line)
     {
-        int index = Math.Clamp(line, 1, _lineCount) - 1;
+        int index = Math.Min(_lineCount, Math.Max(line, 1)) - 1;
         // 行号前缀（如 " 549 │ "）在正文里是唯一的，所以直接找它
         var marker = (index + 1).ToString().PadLeft(_gutter - 3) + " │ ";
         int at = Code.Text.IndexOf(marker, StringComparison.Ordinal);

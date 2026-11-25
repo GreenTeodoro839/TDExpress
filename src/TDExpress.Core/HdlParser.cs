@@ -60,7 +60,7 @@ public sealed class HdlDesign
     public List<string> Warnings { get; } = new();
 
     public HdlUnit? Find(string? name) =>
-        string.IsNullOrEmpty(name) ? null : _byName.GetValueOrDefault(name);
+        name is not null && _byName.TryGetValue(name, out var unit) ? unit : null;
 
     /// <summary>没有被别的单元例化的单元，按可能性从高到低排序。</summary>
     public IReadOnlyList<HdlUnit> TopCandidates()
@@ -231,7 +231,7 @@ public static class HdlParser
             var dir = im.Groups["dir"].Value.ToLowerInvariant();
             var rest = im.Groups["rest"].Value;
             int cut = rest.IndexOf(":=", StringComparison.Ordinal);
-            if (cut >= 0) rest = rest[..cut];
+            if (cut >= 0) rest = rest.Substring(0, cut);
             var typeText = Regex.Replace(rest, @"\s+", " ").Trim();
 
             int width = 1;
@@ -309,7 +309,7 @@ public static class HdlParser
     {
         int semi = body.IndexOf(';');
         if (semi < 0) return;
-        var header = body[..semi];
+        var header = body.Substring(0, semi);
         int paren = header.IndexOf('(');
         if (paren < 0) return;
         int hash = header.IndexOf('#');
@@ -326,7 +326,7 @@ public static class HdlParser
             design.Warnings.Add($"{unit.Name} 的端口列表括号不配对，端口没有解析出来。");
             return;
         }
-        var portText = header[(paren + 1)..close];
+        var portText = header.Substring(paren + 1, close - paren - 1);
         var declared = new Dictionary<string, (string Dir, int? Msb, int? Lsb)>(StringComparer.Ordinal);
 
         if (VAnsiDirRe.IsMatch(portText))
@@ -461,7 +461,7 @@ public static class HdlParser
                 start = i + 1;
             }
         }
-        if (start < s.Length) yield return (s[start..], start);
+        if (start < s.Length) yield return (s.Substring(start), start);
     }
 
     private sealed class LineMap

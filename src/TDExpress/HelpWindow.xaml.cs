@@ -27,8 +27,8 @@ public partial class HelpWindow : Window
         var query = FilterBox.Text.Trim();
         Show(query.Length == 0
             ? _all
-            : _all.Where(p => p.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-                           || p.Location.Contains(query, StringComparison.OrdinalIgnoreCase)
-                           || p.Note.Contains(query, StringComparison.OrdinalIgnoreCase)));
+            : _all.Where(p => p.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
+                           || p.Location.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
+                           || p.Note.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0));
     }
 }

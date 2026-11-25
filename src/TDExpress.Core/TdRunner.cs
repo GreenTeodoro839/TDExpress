@@ -49,37 +49,35 @@ public static class TdRunner
             StandardErrorEncoding = Encoding.UTF8,
         };
 
-        using var process = new Process { StartInfo = psi };
+        var exited = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        process.Exited += (_, _) => exited.TrySetResult(true);
         process.Start();
         using var job = NativeMethods.AttachKillOnClose(process);
 
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(plan.Timeout);
         int timedOut = 0;
-        limit.Token.Register(() =>
+        using var cancellation = limit.Token.Register(() =>
         {
             if (!ct.IsCancellationRequested) Interlocked.Exchange(ref timedOut, 1);
-            TryKill(process);
+            if (job?.TryTerminate() != true) TryKillTree(process);
         });
-
-        // 脚本一次写完就关掉 stdin：TD 执行到脚本末尾的 exit，或者读到 EOF，都会自己退出
-        await process.StandardInput.WriteAsync(plan.Script.AsMemory(), CancellationToken.None).ConfigureAwait(false);
-        process.StandardInput.Close();
 
         var gate = new object();
         var splitter = new LineSplitter();
         void EmitLine(string line)
         {
-            var t = line.AsSpan().Trim();
+            var t = line.Trim();
             if (t.Length == 0) return;
             // 下载进度条：一行星号用 \r 不断变长，前面有两行刻度装饰
-            if (t.IndexOfAnyExcept('*') < 0)
+            if (t.All(c => c == '*'))
             {
                 sink(new TdEvent.Progress(Math.Min(100, t.Length * 2)));
                 return;
             }
-            if (t[0] == '|' && t.IndexOfAnyExcept("|-") < 0) return;
-            if (t.EndsWith("100%") && t.StartsWith("0%")) return;
+            if (t[0] == '|' && t.All(c => c is '|' or '-')) return;
+            if (t.EndsWith("100%", StringComparison.Ordinal) && t.StartsWith("0%", StringComparison.Ordinal)) return;
             sink(new TdEvent.Log(line.TrimEnd()));
         }
         void Pump(string chunk)
@@ -89,18 +87,41 @@ public static class TdRunner
 
         var outPump = PumpAsync(process.StandardOutput.BaseStream, Pump);
         var errPump = PumpAsync(process.StandardError.BaseStream, Pump);
+        // 脚本一次写完就关掉 stdin：TD 执行到脚本末尾的 exit，或者读到 EOF，都会自己退出
+        try
+        {
+            await process.StandardInput.WriteAsync(plan.Script).ConfigureAwait(false);
+            process.StandardInput.Close();
+        }
+        catch (IOException) when (limit.IsCancellationRequested) { }
+
         await Task.WhenAll(outPump, errPump).ConfigureAwait(false);
         lock (gate) splitter.Flush(EmitLine);
-        await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+        await exited.Task.ConfigureAwait(false);
 
         return new TdExit(process.ExitCode, Volatile.Read(ref timedOut) == 1);
     }
 
-    private static void TryKill(Process process)
+    private static void TryKillTree(Process process)
     {
+        // Windows 拒绝把 TD 加入 Job 时，用系统工具结束进程树。
         try
         {
-            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            if (process.HasExited) return;
+            using var killer = Process.Start(new ProcessStartInfo(
+                Path.Combine(Environment.SystemDirectory, "taskkill.exe"), $"/pid {process.Id} /t /f")
+            {
+                CreateNoWindow = true,
+                UseShellExecute = false,
+            });
+            if (killer is not null && killer.WaitForExit(3000) && killer.ExitCode == 0) return;
+        }
+        catch (InvalidOperationException) { }
+        catch (System.ComponentModel.Win32Exception) { }
+
+        try
+        {
+            if (!process.HasExited) process.Kill();
         }
         catch (InvalidOperationException) { }
         catch (System.ComponentModel.Win32Exception) { }
@@ -113,12 +134,13 @@ public static class TdRunner
         var chars = new char[Encoding.UTF8.GetMaxCharCount(buffer.Length)];
         while (true)
         {
-            int n = await stream.ReadAsync(buffer).ConfigureAwait(false);
+            int n = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false);
             if (n <= 0) break;
             int count = decoder.GetChars(buffer, 0, n, chars, 0, flush: false);
             if (count > 0) chunk(new string(chars, 0, count));
         }
-        decoder.GetChars(ReadOnlySpan<byte>.Empty, chars.AsSpan(), flush: true);
+        int remaining = decoder.GetChars(Array.Empty<byte>(), 0, 0, chars, 0, flush: true);
+        if (remaining > 0) chunk(new string(chars, 0, remaining));
     }
 
     /// <summary>把字符流切成行：\n、\r、\r\n 都算换行——TD 的下载进度条是用 \r 原地刷新的。</summary>

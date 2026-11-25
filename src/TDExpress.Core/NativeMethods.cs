@@ -13,7 +13,6 @@ internal static class NativeMethods
 
     public static string GetShortPath(string path)
     {
-        if (!OperatingSystem.IsWindows()) return path;
         var sb = new StringBuilder(1024);
         uint n = GetShortPathNameW(path, sb, (uint)sb.Capacity);
         if (n == 0 || n >= sb.Capacity) return path;
@@ -54,7 +53,10 @@ internal static class NativeMethods
     private static extern bool SetInformationJobObject(IntPtr hJob, int infoClass, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION info, int cb);
 
     [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool AssignProcessToProcessObject(IntPtr hJob, IntPtr hProcess);
+    private static extern bool AssignProcessToJobObject(IntPtr hJob, IntPtr hProcess);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool TerminateJobObject(IntPtr hJob, uint exitCode);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr h);
@@ -65,15 +67,15 @@ internal static class NativeMethods
     /// <summary>失败时返回 null——job 只是保险，不该因为它耽误正事。</summary>
     public static Job? AttachKillOnClose(Process process)
     {
-        if (!OperatingSystem.IsWindows()) return null;
+        IntPtr job = IntPtr.Zero;
         try
         {
-            var job = CreateJobObjectW(IntPtr.Zero, null);
+            job = CreateJobObjectW(IntPtr.Zero, null);
             if (job == IntPtr.Zero) return null;
             var info = new JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
             info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
             if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, ref info, Marshal.SizeOf<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>())
-                || !AssignProcessToProcessObject(job, process.Handle))
+                || !AssignProcessToJobObject(job, process.Handle))
             {
                 CloseHandle(job);
                 return null;
@@ -82,6 +84,7 @@ internal static class NativeMethods
         }
         catch
         {
+            if (job != IntPtr.Zero) CloseHandle(job);
             return null;
         }
     }
@@ -92,6 +95,7 @@ internal static class NativeMethods
         private IntPtr _handle;
 
         public Job(IntPtr handle) => _handle = handle;
+        public bool TryTerminate() => TerminateJobObject(_handle, 1);
 
         public void Dispose()
         {
@@ -127,7 +131,6 @@ internal static class NativeMethods
     public static List<(string InstanceId, uint Problem)> PresentUsbDevices()
     {
         var result = new List<(string, uint)>();
-        if (!OperatingSystem.IsWindows()) return result;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var classGuid in UsbInterfaceClasses)
@@ -142,7 +145,7 @@ internal static class NativeMethods
                 // \\?\USB#VID_336C&PID_1002#5&1EFD6A09&0&6#{guid}  →  USB\VID_336C&PID_1002\5&1EFD6A09&0&6
                 int brace = iface.IndexOf("#{", StringComparison.Ordinal);
                 if (brace < 0) continue;
-                var instance = iface[..brace].Replace(@"\\?\", "").Replace('#', '\\');
+                var instance = iface.Substring(0, brace).Replace(@"\\?\", "").Replace('#', '\\');
                 if (!seen.Add(instance)) continue;
                 uint problem = 0;
                 if (CM_Locate_DevNodeW(out uint devInst, instance, 0) == 0)

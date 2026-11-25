@@ -27,13 +27,12 @@ public static class CableMonitor
 {
     public static CableStatus Query()
     {
-        if (!OperatingSystem.IsWindows()) return new CableStatus(false, null, 0);
         try
         {
             foreach (var (instance, problem) in NativeMethods.PresentUsbDevices())
             {
                 var lower = instance.ToLowerInvariant();
-                if (!CableStatus.Markers.Any(m => lower.Contains(m, StringComparison.Ordinal))) continue;
+                if (!CableStatus.Markers.Any(lower.Contains)) continue;
                 return new CableStatus(true, FriendlyName(instance), problem);
             }
         }
@@ -53,7 +52,7 @@ public static class CableMonitor
             if (key?.GetValue("DeviceDesc") is string desc)
             {
                 int semi = desc.LastIndexOf(';');
-                return (semi >= 0 ? desc[(semi + 1)..] : desc).Trim();
+                return (semi >= 0 ? desc.Substring(semi + 1) : desc).Trim();
             }
             return null;
         }

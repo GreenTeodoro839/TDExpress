@@ -1,11 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- 与界面无关的核心：解析 HDL、生成约束、准备临时目录、驱动 TD、解析日志 -->
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
     <RootNamespace>TDExpress.Core</RootNamespace>
     <AssemblyName>TDExpress.Core</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources\EG4S20BG256.adc" />
+    <PackageReference Include="System.Text.Json" Version="10.0.15" GeneratePathProperty="true" />
+    <None Condition="'$(PkgSystem_Text_Json)' != ''" Include="$(PkgSystem_Text_Json)\THIRD-PARTY-NOTICES.TXT"
+          Link="dotnet-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

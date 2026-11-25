@@ -8,21 +8,24 @@ namespace TDExpress.Core;
 /// 于是 TD 自己写的 td_*.log、.area、.db、.bit 全部落在这个目录里，跑完整目录删掉，
 /// 电脑上不留任何中间文件。
 /// </summary>
-public sealed class TempWorkspace
+public sealed class TempWorkspace : IDisposable
 {
     /// <summary>自动选根目录时用的子文件夹名；启动时顺手清掉里面上次没删干净的 run-*。</summary>
     public const string RootFolderName = "TDExpress";
+    private const string RunLockName = ".running";
 
     private static readonly Regex SafeNameRe = new(@"^[A-Za-z0-9_.\-]{1,48}$", RegexOptions.Compiled);
     private static readonly UTF8Encoding Utf8NoBom = new(false);
     private readonly HashSet<string> _used = new(StringComparer.OrdinalIgnoreCase);
+    private readonly FileStream _runLock;
 
     public TempWorkspace(string root)
     {
         Root = root;
         Directory.CreateDirectory(root);
-        RunDir = Path.Combine(root, "run-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..6]);
+        RunDir = Path.Combine(root, "run-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N").Substring(0, 6));
         Directory.CreateDirectory(RunDir);
+        _runLock = File.Open(PathOf(RunLockName), FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
     }
 
     /// <summary>所有 run-* 的上级目录。</summary>
@@ -83,11 +86,30 @@ public sealed class TempWorkspace
         if (!Directory.Exists(root)) return 0;
         foreach (var dir in Directory.EnumerateDirectories(root, "run-*"))
         {
+            if (!CanSweep(dir)) continue;
             if (TryDeleteDirectory(dir, attempts: 3, out _)) removed++;
         }
         RemoveIfEmptyAndOurs(root);
         return removed;
     }
+
+    private static bool CanSweep(string dir)
+    {
+        var lockPath = Path.Combine(dir, RunLockName);
+        // 旧版目录和刚创建、还没来得及加锁的目录都可能没有标记。
+        if (!File.Exists(lockPath))
+            return Directory.GetLastWriteTimeUtc(dir) < DateTime.UtcNow.AddDays(-1);
+
+        try
+        {
+            using var unlocked = File.Open(lockPath, FileMode.Open, FileAccess.Read, FileShare.None);
+            return true;
+        }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
+    public void Dispose() => _runLock.Dispose();
 
     private static void RemoveIfEmptyAndOurs(string root)
     {
@@ -147,7 +169,7 @@ public sealed class TempWorkspace
         var original = Path.GetFileName(srcPath);
         var ext = Path.GetExtension(original).ToLowerInvariant();
         string candidate;
-        if (SafeNameRe.IsMatch(original) && !original.StartsWith('.'))
+        if (SafeNameRe.IsMatch(original) && !original.StartsWith(".", StringComparison.Ordinal))
         {
             candidate = original;
         }
