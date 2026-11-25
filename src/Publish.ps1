@@ -12,23 +12,16 @@ try {
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     }
 
-    $libDir = (New-Item -ItemType Directory -Path (Join-Path $releaseDir 'lib')).FullName
-    Get-ChildItem -LiteralPath $releaseDir -File -Filter '*.dll' | Move-Item -Destination $libDir
-    Move-Item -LiteralPath (Join-Path $releaseDir 'dotnet-NOTICES.txt') -Destination $libDir
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ThirdPartyLicenses.txt') -Destination $libDir
-    $releaseItems = Get-ChildItem -LiteralPath $releaseDir
-    Copy-Item -LiteralPath (Join-Path $toolDir '使用说明.md') -Destination $releaseDir
-
+    $exeNames = 'TDExpress.exe', 'tdx.exe'
+    $releaseFiles = $exeNames | ForEach-Object { Join-Path $releaseDir $_ }
     $archive = Join-Path $buildDir 'TDExpress-net48.zip'
-    Compress-Archive -Path (Join-Path $releaseDir '*') -DestinationPath $archive
+    Compress-Archive -LiteralPath $releaseFiles -DestinationPath $archive
 
-    $exePaths = 'TDExpress.exe', 'tdx.exe' | ForEach-Object { Join-Path $toolDir $_ }
+    $exePaths = $exeNames | ForEach-Object { Join-Path $toolDir $_ }
     $running = Get-Process -Name TDExpress,tdx -ErrorAction SilentlyContinue | Where-Object { $_.Path -in $exePaths }
     if ($running) { throw 'Close TDExpress.exe and tdx.exe before updating this folder.' }
 
-    foreach ($item in $releaseItems) {
-        Copy-Item -LiteralPath $item.FullName -Destination $toolDir -Recurse -Force
-    }
+    Copy-Item -LiteralPath $releaseFiles -Destination $toolDir -Force
     Copy-Item -LiteralPath $archive -Destination $toolDir -Force
 }
 finally {

@@ -10,7 +10,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo 正在生成 .NET Framework 4.8 版与分发压缩包 ...
+echo 正在生成 .NET Framework 4.8 单文件版与分发压缩包 ...
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0src\Publish.ps1"
 if errorlevel 1 goto :failed
 

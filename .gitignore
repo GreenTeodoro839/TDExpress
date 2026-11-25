@@ -8,7 +8,3 @@
 .vs/
 bin/
 obj/
-
-# .NET Framework 4.8 多文件发布产物
-/lib/
-/*.exe.config

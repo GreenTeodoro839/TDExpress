@@ -3,7 +3,6 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
-    <AppConfig>..\App.config</AppConfig>
     <AssemblyName>TDExpress</AssemblyName>
     <RootNamespace>TDExpress</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>

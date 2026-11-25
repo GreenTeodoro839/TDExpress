@@ -1,0 +1,15 @@
+<Project>
+  <!-- 界面和命令行各带一份自己的依赖，直接从 EXE 载入。核心项目仍作为普通类库构建。 -->
+  <PropertyGroup Condition="'$(OutputType)' == 'Exe' Or '$(OutputType)' == 'WinExe'">
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <WeaverConfiguration>
+      <Weavers GenerateXsd="false">
+        <Costura IncludeDebugSymbols="false" />
+      </Weavers>
+    </WeaverConfiguration>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OutputType)' == 'Exe' Or '$(OutputType)' == 'WinExe'">
+    <PackageReference Include="Fody" Version="6.9.3" PrivateAssets="all" />
+    <PackageReference Include="Costura.Fody" Version="6.2.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

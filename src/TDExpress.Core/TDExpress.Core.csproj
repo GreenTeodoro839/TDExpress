@@ -7,7 +7,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Resources\EG4S20BG256.adc" />
     <PackageReference Include="System.Text.Json" Version="10.0.15" GeneratePathProperty="true" />
-    <None Condition="'$(PkgSystem_Text_Json)' != ''" Include="$(PkgSystem_Text_Json)\THIRD-PARTY-NOTICES.TXT"
-          Link="dotnet-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="..\ThirdPartyLicenses.txt" LogicalName="ThirdPartyLicenses.txt" />
+    <EmbeddedResource Condition="'$(PkgSystem_Text_Json)' != ''" Include="$(PkgSystem_Text_Json)\THIRD-PARTY-NOTICES.TXT"
+                      LogicalName="dotnet-NOTICES.txt" />
   </ItemGroup>
 </Project>

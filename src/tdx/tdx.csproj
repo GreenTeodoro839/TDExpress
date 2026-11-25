@@ -2,7 +2,6 @@
   <!-- 命令行入口：给脚本和 AI 助手用，和界面共用同一套引擎 -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AppConfig>..\App.config</AppConfig>
     <AssemblyName>tdx</AssemblyName>
     <RootNamespace>tdx</RootNamespace>
   </PropertyGroup>
