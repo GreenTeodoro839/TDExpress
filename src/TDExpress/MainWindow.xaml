@@ -297,9 +297,10 @@
         <!-- ═════════ 主体 ═════════ -->
         <Grid Grid.Row="1" Margin="16,4,0,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="440" MinWidth="340"/>
+                <!-- 两栏都按比例分配，拖动分隔条时同时约束两边的最小宽度。 -->
+                <ColumnDefinition Width="34*" MinWidth="340"/>
                 <ColumnDefinition Width="14"/>
-                <ColumnDefinition Width="*" MinWidth="460"/>
+                <ColumnDefinition Width="66*" MinWidth="460"/>
             </Grid.ColumnDefinitions>
 
             <!-- ── 左栏：上面是输入，中间引脚表占满剩下的高度、自己滚动，下面是模块占用 ── -->
