@@ -743,7 +743,7 @@
                     <Button Style="{StaticResource ButtonAccent}" Command="{Binding RunCommand}" CommandParameter="download" MinWidth="150">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE768;" Margin="0,0,9,0" Foreground="{DynamicResource TextOnAccentBrush}"/>
-                            <TextBlock Text="{Binding PrimaryButtonText}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding PrimaryButtonText}" VerticalAlignment="Center" Foreground="{DynamicResource TextOnAccentBrush}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
