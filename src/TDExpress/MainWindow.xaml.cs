@@ -131,6 +131,19 @@ public partial class MainWindow : Window, IDialogs
 
     // ───────── 日志列表 ─────────
 
+    private void LogToolbar_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!e.WidthChanged) return;
+
+        // 统计文字放不下时移到下一行，给标签和搜索框留出空间。
+        bool compact = e.NewSize.Width < 620;
+        Grid.SetRow(LogCount, compact ? 1 : 0);
+        Grid.SetColumn(LogCount, compact ? 0 : 1);
+        Grid.SetColumnSpan(LogCount, compact ? 4 : 1);
+        LogCount.HorizontalAlignment = compact ? HorizontalAlignment.Left : HorizontalAlignment.Right;
+        LogCount.Margin = compact ? new Thickness(2, 4, 2, 0) : new Thickness(8, 0, 10, 0);
+    }
+
     private void LogList_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
         // 用户往上翻了就不再自动跟随；翻回底部恢复

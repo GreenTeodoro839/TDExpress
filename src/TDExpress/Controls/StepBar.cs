@@ -67,7 +67,7 @@ public sealed class StepBar : FrameworkElement
 
     public StepBar()
     {
-        Height = 54;
+        Height = 58;
         IsHitTestVisible = false;
         SnapsToDevicePixels = true;
     }
@@ -91,7 +91,12 @@ public sealed class StepBar : FrameworkElement
         const double d = 22;            // 圆点直径
         const double lead = 11;         // 圆点离格子左边的距离
         const double gap = 9;           // 圆点到文字的距离
-        const double cy = 27;           // 圆心高度
+        const double connectorGap = 8;
+        const double textInset = lead + d + gap;
+        bool compact = cell < 120;
+        double cy = compact ? 12 : 27;
+        double textTop = compact ? cy + d / 2 + 1 : cy - 16;
+        double maxText = Math.Max(1, cell - (compact ? 8 : textInset + 4));
         var uiFont = (FontFamily)FindResource("UiFont");
 
         var divider = BrushOf("DividerBrush");
@@ -110,6 +115,15 @@ public sealed class StepBar : FrameworkElement
             return new FormattedText(s, CultureInfo.GetCultureInfo("zh-CN"), FlowDirection.LeftToRight, typeface, size, brush, dpi);
         }
 
+        FormattedText Label(string s, double size, Brush brush, FontWeight? weight = null)
+        {
+            var label = Text(s, size, brush, weight);
+            label.MaxTextWidth = maxText;
+            label.MaxLineCount = 1;
+            label.Trimming = TextTrimming.CharacterEllipsis;
+            return label;
+        }
+
         bool anyRunning = false;
         for (int i = 0; i < steps.Count; i++)
         {
@@ -117,16 +131,32 @@ public sealed class StepBar : FrameworkElement
             anyRunning |= step.State == StepState.Running;
 
             double cellLeft = i * cell;
-            var center = new Point(cellLeft + lead + d / 2, cy);
-            double textX = cellLeft + lead + d + gap;
-            double maxText = Math.Max(36, cell - lead - d - gap - 16);
+            var center = new Point(cellLeft + (compact ? cell / 2 : lead + d / 2), cy);
+            double textX = cellLeft + textInset;
+            var titleBrush = step.State switch
+            {
+                StepState.Failed => danger,
+                StepState.Skipped => tertiary,
+                StepState.Pending => secondary,
+                _ => primary,
+            };
+            var weight = step.State is StepState.Running or StepState.Failed ? FontWeights.SemiBold : FontWeights.Normal;
+            var title = Label(step.Name, 13, titleBrush, weight);
+            var detailBrush = step.State switch
+            {
+                StepState.Failed => danger,
+                StepState.Running => accent,
+                StepState.Done => success,
+                _ => tertiary,
+            };
+            var detail = step.State == StepState.Pending ? null : Label(step.Detail, 11.5, detailBrush);
 
-            // 连接线：从文字后面到下一个圆点前面
+            // 窄栏的文字排在圆点下方，连线从圆点右侧开始。
+            // 宽栏的连线从两行文字的右边开始。
             if (i < steps.Count - 1)
             {
-                var name = Text(step.Name, 13, primary);
-                double lineStart = Math.Min(textX + name.Width + 8, cellLeft + cell - d - lead - 8);
-                double lineEnd = cellLeft + cell + lead - 8;
+                double lineStart = (compact ? center.X + d / 2 : textX + Math.Max(title.Width, detail?.Width ?? 0)) + connectorGap;
+                double lineEnd = center.X + cell - d / 2 - connectorGap;
                 var lineBrush = step.State == StepState.Done ? accent : divider;
                 var pen = new Pen(lineBrush, 1) { DashStyle = step.State == StepState.Skipped ? DashStyles.Dash : DashStyles.Solid };
                 pen.Freeze();
@@ -167,33 +197,10 @@ public sealed class StepBar : FrameworkElement
                     break;
             }
 
-            // 名称和说明
-            double textTop = cy - 16;
-            var titleBrush = step.State switch
-            {
-                StepState.Failed => danger,
-                StepState.Skipped => tertiary,
-                StepState.Pending => secondary,
-                _ => primary,
-            };
-            var weight = step.State is StepState.Running or StepState.Failed ? FontWeights.SemiBold : FontWeights.Normal;
-            var title = Text(step.Name, 13, titleBrush, weight);
-            title.MaxTextWidth = maxText;
-            title.Trimming = TextTrimming.CharacterEllipsis;
-            dc.DrawText(title, new Point(textX, textTop));
-
-            if (step.State != StepState.Pending)
-            {
-                var detailBrush = step.State switch
-                {
-                    StepState.Failed => danger,
-                    StepState.Running => accent,
-                    StepState.Done => success,
-                    _ => tertiary,
-                };
-                var detail = Text(step.Detail, 11.5, detailBrush);
-                dc.DrawText(detail, new Point(textX, textTop + 17.5));
-            }
+            double LabelX(FormattedText label) => compact ? center.X - label.Width / 2 : textX;
+            dc.DrawText(title, new Point(LabelX(title), textTop));
+            if (detail is not null)
+                dc.DrawText(detail, new Point(LabelX(detail), textTop + 17.5));
         }
         SetRendering(anyRunning);
     }

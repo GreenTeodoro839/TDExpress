@@ -609,7 +609,17 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <Grid>
+                        <Grid SizeChanged="LogToolbar_SizeChanged">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*" MinWidth="100" MaxWidth="210"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
                             <Border Background="{DynamicResource SubtleHoverBrush}" CornerRadius="5" Padding="2" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton Style="{StaticResource SegmentButton}" GroupName="LogTab" Content="日志"
@@ -621,27 +631,30 @@
                                 </StackPanel>
                             </Border>
 
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                <TextBlock Text="{Binding LogCountText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <Grid Width="210">
-                                    <TextBox Style="{StaticResource TextBoxModern}" Height="30" Padding="30,3,8,3" FontSize="12.5"
-                                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="搜索日志"/>
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="12" Margin="11,0,0,0" HorizontalAlignment="Left"
-                                               Foreground="{DynamicResource TextTertiaryBrush}" IsHitTestVisible="False"/>
-                                    <TextBlock Text="搜索日志" FontSize="12.5" Margin="30,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                               IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding SearchText}" Value="">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </Grid>
+                            <TextBlock x:Name="LogCount" Grid.Column="1" Text="{Binding LogCountText}" Style="{StaticResource Caption}"
+                                       VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,10,0"
+                                       Visibility="{Binding LogCountText, Converter={StaticResource EmptyVis}}"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding LogCountText}"/>
+                            <Grid Grid.Column="2" VerticalAlignment="Center">
+                                <TextBox Style="{StaticResource TextBoxModern}" Height="30" Padding="30,3,8,3" FontSize="12.5"
+                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="搜索日志"/>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="12" Margin="11,0,0,0" HorizontalAlignment="Left"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" IsHitTestVisible="False"/>
+                                <TextBlock Text="搜索日志" FontSize="12.5" Margin="30,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                           IsHitTestVisible="False" Foreground="{DynamicResource TextTertiaryBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SearchText}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal">
                                 <Button Style="{StaticResource ButtonGhost}" Command="{Binding CopyLogCommand}" ToolTip="复制全部日志">
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;"/>
                                 </Button>
